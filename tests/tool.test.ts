@@ -5,7 +5,8 @@ import * as plugin from '../src/plugins/json'
 import { inspect, transform } from '../src/plugins/json/transform'
 
 test('preserves raw tokens, empty collections and duplicate keys', () => {
-  const input = '{"id":9223372036854775807,"id":1.00e+3,"s":"a b\\n\\u4e00","kids":[[],{},false,null]}'
+  const input =
+    '{"id":9223372036854775807,"id":1.00e+3,"s":"a b\\n\\u4e00","kids":[[],{},false,null]}'
   const pretty = transform(input, 'pretty', 4)
   assert.match(pretty, /\n    "id": 9223372036854775807/)
   assert.equal(transform(pretty, 'minify'), input)

@@ -29,6 +29,7 @@ export default function App({ host }: { host: Context }) {
   const q = query.trim().toLowerCase()
   const match = commands.find((c) => c.keywords.some((k) => k.includes(q)))
   const Page = route && host.views.pages.get(route.id)
+  const hasRoute = !!route
   function send(data: Input) {
     const target = commands.find((c) => c.accepts(data))
     if (!target) return false
@@ -45,6 +46,7 @@ export default function App({ host }: { host: Context }) {
     }
   }
   useEffect(() => {
+    // oxlint-disable-next-line react/immutability -- 在外部 Cordis 服务上注册页面打开回调。
     host.views.open = (next) => {
       setRoute((old) => (old?.id === next.id && !next.input ? old : next))
       setActive(true)
@@ -58,8 +60,8 @@ export default function App({ host }: { host: Context }) {
     }
   }, [host])
   useEffect(() => {
-    if (active || route) void resize(active)
-  }, [active, !!route])
+    if (active || hasRoute) void resize(active)
+  }, [active, hasRoute])
   useEffect(() => {
     const focus = () => {
       if (!active) input.current?.focus()
@@ -178,7 +180,14 @@ export default function App({ host }: { host: Context }) {
       {Page && (
         <div hidden={!active} className="page">
           <Suspense fallback={<p>正在加载…</p>}>
-            <Page input={route?.input} active={active} openFile={openFile} back={back} notify={notify} />
+            {/* oxlint-disable-next-line react/static-components -- Page 来自插件注册表，组件在注册时创建。 */}
+            <Page
+              input={route?.input}
+              active={active}
+              openFile={openFile}
+              back={back}
+              notify={notify}
+            />
           </Suspense>
         </div>
       )}

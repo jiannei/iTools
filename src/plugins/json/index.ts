@@ -19,7 +19,7 @@ export function apply(ctx: Context) {
       detail: '格式化、压缩、转义与修复',
       keywords: ['json', '格式化', '压缩', '转义', '修复', '校验', '解析', '去转义'],
       accepts: ({ text, filename }) =>
-        !!filename || /^[\s]*[\[{"\d-]|^\s*(true|false|null)\s*$/.test(text),
+        !!filename || /^\s*[[{"\d-]|^\s*(true|false|null)\s*$/.test(text),
       execute: (input) => ctx.views.open({ id: 'json.editor', input }),
     }),
   )

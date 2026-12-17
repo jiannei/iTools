@@ -42,7 +42,11 @@ export function inspect(source: string): Issue | undefined {
           keys?.add(key)
         },
         onError(code, offset, length) {
-          error ??= { offset, length, message: messages[printParseErrorCode(code)] ?? 'JSON 格式错误' }
+          error ??= {
+            offset,
+            length,
+            message: messages[printParseErrorCode(code)] ?? 'JSON 格式错误',
+          }
         },
       },
       { disallowComments: true, allowTrailingComma: false },

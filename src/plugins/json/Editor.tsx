@@ -24,7 +24,8 @@ import { copy, save, readClipboard } from '../../core/platform'
 import { extensions } from './extensions'
 import { inspect, transform, type Operation } from './transform'
 
-const sample = '{"name":"iTools","version":"0.1.0","plugins":[{"id":"json","enabled":true}],"indent":2}'
+const sample =
+  '{"name":"iTools","version":"0.1.0","plugins":[{"id":"json","enabled":true}],"indent":2}'
 const operations = [
   ['pretty', '格式化', Braces, '⌘ Enter'],
   ['minify', '压缩', Minimize2, '⇧ ⌘ Enter'],
@@ -45,8 +46,28 @@ function summary(view: EditorView) {
     bytes,
     issue,
     location:
-      line && issue ? '第 ' + line.number + ' 行，第 ' + (issue.offset - line.from + 1) + ' 列' : '',
+      line && issue
+        ? '第 ' + line.number + ' 行，第 ' + (issue.offset - line.from + 1) + ' 列'
+        : '',
   }
+}
+
+function IconButton({
+  title,
+  onClick,
+  icon: Icon,
+  disabled,
+}: {
+  title: string
+  onClick: () => void
+  icon: typeof Copy
+  disabled?: boolean
+}) {
+  return (
+    <button aria-label={title} title={title} onClick={onClick} disabled={disabled}>
+      <Icon />
+    </button>
+  )
 }
 
 export default function Editor({ input, active, openFile, back, notify }: PageProps) {
@@ -93,6 +114,7 @@ export default function Editor({ input, active, openFile, back, notify }: PagePr
   useEffect(() => {
     if (input) {
       replace(input.text)
+      // oxlint-disable-next-line react/set-state-in-effect -- 加载新文档时同步文件名，另存为后可独立更新。
       setName(input.filename ?? '')
     }
   }, [input, replace])
@@ -175,24 +197,23 @@ export default function Editor({ input, active, openFile, back, notify }: PagePr
 
   const issue = info?.issue
   const empty = info?.empty ?? true
-  const button = (title: string, action: () => void, Icon: typeof Copy, disabled = false) => (
-    <button aria-label={title} title={title} onClick={action} disabled={disabled}>
-      <Icon />
-    </button>
-  )
 
   return (
     <section className="editor">
       <header>
-        {button('返回启动器  Esc', back, ArrowLeft)}
+        <IconButton title="返回启动器  Esc" onClick={back} icon={ArrowLeft} />
         <span className="divider" />
         <div className="badge mini">JSON</div>
         <strong>JSON 工具</strong>
         <span className="filename">{name}</span>
         <span className="spacer" />
-        {button('查找与替换  ⌘ F', () => openSearchPanel(editor.current!), Search)}
-        {button('打开文件  ⌘ O', openFile, FolderOpen)}
-        {button('另存为  ⌘ S', saveFile, Save)}
+        <IconButton
+          title="查找与替换  ⌘ F"
+          onClick={() => openSearchPanel(editor.current!)}
+          icon={Search}
+        />
+        <IconButton title="打开文件  ⌘ O" onClick={openFile} icon={FolderOpen} />
+        <IconButton title="另存为  ⌘ S" onClick={saveFile} icon={Save} />
         <button className="primary" title="复制全部  ⇧ ⌘ C" onClick={copyAll} disabled={empty}>
           <Copy />
           复制
@@ -211,18 +232,18 @@ export default function Editor({ input, active, openFile, back, notify }: PagePr
           </button>
         ))}
         <span className="spacer" />
-        {button('撤销  ⌘ Z', () => undo(editor.current!), Undo2)}
-        {button('重做  ⇧ ⌘ Z', () => redo(editor.current!), Redo2)}
+        <IconButton title="撤销  ⌘ Z" onClick={() => undo(editor.current!)} icon={Undo2} />
+        <IconButton title="重做  ⇧ ⌘ Z" onClick={() => redo(editor.current!)} icon={Redo2} />
         <span className="divider" />
-        {button(
-          '清空',
-          () => {
+        <IconButton
+          title="清空"
+          onClick={() => {
             replace('')
             setName('')
-          },
-          Trash2,
-          empty,
-        )}
+          }}
+          icon={Trash2}
+          disabled={empty}
+        />
       </div>
       <div className="workspace">
         <div className="code" ref={container} />

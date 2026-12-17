@@ -58,13 +58,17 @@ test('paste into the launcher and drop into an active editor', async ({ page }) 
   await page.locator('.query input').evaluate((el) => {
     const clipboardData = new DataTransfer()
     clipboardData.setData('text/plain', '{"pasted":true}')
-    el.dispatchEvent(new ClipboardEvent('paste', { clipboardData, bubbles: true, cancelable: true }))
+    el.dispatchEvent(
+      new ClipboardEvent('paste', { clipboardData, bubbles: true, cancelable: true }),
+    )
   })
   await expect(page.locator('.cm-content')).toContainText('pasted')
   await page.setViewportSize({ width: 920, height: 610 })
   await page.locator('.cm-content').evaluate((el) => {
     const dataTransfer = new DataTransfer()
-    dataTransfer.items.add(new File(['{"dropped":true}'], 'second.json', { type: 'application/json' }))
+    dataTransfer.items.add(
+      new File(['{"dropped":true}'], 'second.json', { type: 'application/json' }),
+    )
     el.dispatchEvent(new DragEvent('drop', { dataTransfer, bubbles: true, cancelable: true }))
   })
   await expect(page.locator('.cm-content')).toContainText('dropped')
