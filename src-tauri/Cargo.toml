@@ -7,10 +7,19 @@ edition = "2021"
 tauri-build = { version = "2.8.1", features = [] }
 
 [dependencies]
-tauri = { version = "2.13.1", features = [] }
+serde = { version = "1", features = ["derive"] }
+tauri = { version = "2.13.1", features = ["macos-private-api"] }
 tauri-plugin-global-shortcut = "2.4.1"
 tauri-plugin-dialog = "2.9.0"
 tauri-plugin-clipboard-manager = "2.5.0"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2 = "0.6"
+objc2-foundation = { version = "0.3", default-features = false, features = ["NSGeometry"] }
+objc2-app-kit = { version = "0.3.2", default-features = false, features = [
+    "NSGlassEffectView", "NSVisualEffectView", "NSView", "NSWindow", "NSScreen",
+    "NSGraphics", "NSResponder", "objc2-core-foundation", "objc2-quartz-core",
+] }
 
 [profile.release]
 opt-level = 2

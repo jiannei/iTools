@@ -1,0 +1,222 @@
+.launcher {
+  --brand: light-dark(#553bc2, #c4b9ff);
+  --primary: #6449dd;
+  --selected: light-dark(#22263c1a, #f8f8ff25);
+  --soft: light-dark(#ffffff82, #ffffff15);
+  width: 100%;
+  max-width: 640px;
+  display: flex;
+  flex-direction: column;
+  max-height: 548px;
+  border-radius: 26px;
+  padding: 0 10px;
+  background: var(--panel);
+  overflow: hidden;
+}
+.query {
+  flex: none;
+  display: flex;
+  align-items: center;
+  height: 62px;
+  margin: 0 10px;
+  gap: 14px;
+  border-bottom: 1px solid transparent;
+}
+.launcher:has(.results) .query {
+  border-bottom-color: var(--border);
+}
+.search-handle {
+  display: grid;
+  place-items: center;
+  padding-left: 10px;
+  margin-left: -10px;
+  height: 100%;
+  cursor: grab;
+}
+.search-handle svg {
+  pointer-events: none;
+}
+.plugin-search {
+  flex: 1;
+  min-width: 0;
+  position: relative;
+  font-size: 24px;
+  line-height: 1.4;
+  font-weight: 500;
+  letter-spacing: -0.5px;
+}
+.plugin-search input {
+  position: relative;
+  width: 100%;
+  display: block;
+  background: transparent;
+  outline: none;
+  caret-color: var(--brand);
+}
+.plugin-search input::placeholder {
+  font-size: 20px;
+  font-weight: 400;
+  color: var(--muted-foreground);
+}
+.completion {
+  position: absolute;
+  inset: 0;
+  white-space: pre;
+  overflow: hidden;
+  pointer-events: none;
+}
+.completion span {
+  visibility: hidden;
+}
+.completion mark {
+  background: var(--selected);
+  color: inherit;
+  border-radius: 8px;
+  padding: 1px 6px 2px 2px;
+  margin-left: 1px;
+}
+.query .clear {
+  color: var(--muted-foreground);
+  border-radius: 50%;
+}
+.query .market-link {
+  background: var(--soft);
+  border: 1px solid var(--rim);
+  border-radius: 11px;
+  font-size: 13px;
+}
+.query .market-link:hover {
+  background: var(--background);
+}
+.results {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  margin-block: 10px;
+}
+.result {
+  width: 100%;
+  height: 55px;
+  padding: 9px 10px;
+  gap: 16px;
+  border-radius: 14px;
+  justify-content: flex-start;
+  font-size: 17px;
+  letter-spacing: -0.25px;
+  transition: none;
+}
+.result[aria-selected='true'] {
+  background: var(--selected);
+}
+.result[aria-selected='true']:hover {
+  background: light-dark(#22263c25, #f8f8ff34);
+}
+.result .symbol {
+  width: 37px;
+  height: 37px;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.result .symbol svg.lucide {
+  width: 24px;
+  height: 24px;
+}
+.tool-icon {
+  color: white;
+  background: linear-gradient(155deg, #aa98ff, #7554ed 60%, #4630b8);
+  border-radius: 7px;
+  box-shadow:
+    0 1px 2px #00154733,
+    inset 0 1px #ffffff6e;
+}
+.tool-icon svg {
+  stroke-width: 2.3;
+}
+.plugin-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.open-hint {
+  display: flex;
+  flex: none;
+  align-items: center;
+  margin-left: auto;
+  gap: 9px;
+  font-size: 12px;
+  color: var(--muted-foreground);
+}
+.open-hint kbd {
+  width: 27px;
+  height: 23px;
+  border-radius: 6px;
+  color: var(--foreground);
+  background: var(--soft);
+}
+.empty-tools {
+  display: grid;
+  justify-items: center;
+  padding: 14px 6px 16px;
+  gap: 11px;
+}
+.empty-tools > svg {
+  color: var(--brand);
+}
+.empty-tools.no-match > svg {
+  color: var(--muted-foreground);
+}
+.empty-tools strong {
+  font-size: 16px;
+  font-weight: 600;
+}
+.empty-tools button {
+  border-radius: 11px;
+  padding-inline: 14px;
+  font-size: 13px;
+}
+.shortcut-warning {
+  padding-bottom: 8px;
+  text-align: center;
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+:root:not([data-platform='mac']) .searching {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  --top: 14px;
+  padding: var(--top) 14px 0;
+}
+:root[data-platform='browser'] .searching {
+  --top: clamp(14px, calc(45dvh - 32px), calc(100dvh - 280px));
+}
+[data-platform='browser'] .launcher {
+  max-height: min(548px, calc(100dvh - var(--top) - 14px));
+}
+[data-platform='mac'] .searching .toast {
+  bottom: initial;
+  top: 10px;
+  max-width: 95%;
+}
+@media (max-width: 495px) {
+  .query {
+    margin-inline: 5px;
+    height: 54px;
+    gap: 8px;
+  }
+  .plugin-search {
+    font-size: 19px;
+  }
+  .plugin-search input::placeholder {
+    font-size: 16px;
+  }
+  .query .market-link span {
+    display: none;
+  }
+  .result {
+    gap: 10px;
+    font-size: 15px;
+  }
+}

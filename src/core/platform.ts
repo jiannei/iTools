@@ -5,7 +5,10 @@ export const native = isTauri()
 export const readClipboard = () => (native ? readText() : navigator.clipboard.readText())
 export const copy = (text: string) =>
   native ? writeText(text) : navigator.clipboard.writeText(text)
-export const resize = (editor: boolean) => native && invoke('set_editor', { editor })
+export const mac = native && navigator.userAgent.includes('Macintosh')
+export function resize(layout: 'launcher' | 'market' | 'editor', panelHeight = 0) {
+  if (native) return invoke<void>('set_layout', { layout, panelHeight })
+}
 export const hide = () => native && invoke('hide_window')
 export const shortcutReady = () =>
   native ? invoke<boolean>('shortcut_ready') : Promise.resolve(false)

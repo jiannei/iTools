@@ -1,6 +1,9 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
-use tauri::{LogicalSize, Manager, WebviewWindow};
+#[cfg(target_os = "macos")]
+mod macos;
+
+use tauri::{Manager, WebviewWindow};
 use tauri_plugin_dialog::DialogExt;
 use tauri_plugin_global_shortcut::{Code, GlobalShortcutExt, Modifiers, Shortcut, ShortcutState};
 
@@ -16,23 +19,41 @@ fn hide_window(window: WebviewWindow) {
     let _ = window.hide();
 }
 
+#[derive(Clone, Copy, serde::Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "lowercase")]
+enum Layout {
+    Launcher,
+    Market,
+    Editor,
+}
+
 #[tauri::command]
-fn set_editor(window: WebviewWindow, editor: bool) -> Result<(), String> {
-    if window.is_fullscreen().unwrap_or(false) || window.is_maximized().unwrap_or(false) {
-        return Ok(());
+fn set_layout(window: WebviewWindow, layout: Layout, panel_height: u32) -> tauri::Result<()> {
+    #[cfg(target_os = "macos")]
+    return macos::layout(&window, layout, panel_height);
+
+    #[cfg(not(target_os = "macos"))]
+    {
+        use tauri::LogicalSize;
+        if window.is_fullscreen()? || window.is_maximized()? {
+            return Ok(());
+        }
+        let (width, height) = match layout {
+            Layout::Market => (900., 560.),
+            Layout::Editor => (920., 610.),
+            Layout::Launcher => (720., 28. + panel_height.min(548) as f64),
+        };
+        window.set_min_size(Some(LogicalSize::new(
+            640.,
+            if layout == Layout::Launcher {
+                108.
+            } else {
+                380.
+            },
+        )))?;
+        window.set_size(LogicalSize::new(width, height))?;
+        window.center()
     }
-    let (width, height, min_height) = if editor {
-        (920., 610., 380.)
-    } else {
-        (720., 280., 280.)
-    };
-    window
-        .set_min_size(Some(LogicalSize::new(640., min_height)))
-        .map_err(|e| e.to_string())?;
-    window
-        .set_size(LogicalSize::new(width, height))
-        .map_err(|e| e.to_string())?;
-    window.center().map_err(|e| e.to_string())
 }
 
 // The OS picker determines the destination. The webview never gets arbitrary disk write access.
@@ -98,7 +119,7 @@ fn main() {
         .invoke_handler(tauri::generate_handler![
             save_json,
             hide_window,
-            set_editor,
+            set_layout,
             shortcut_ready
         ])
         .build(tauri::generate_context!())

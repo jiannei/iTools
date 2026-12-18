@@ -1,91 +1,183 @@
 import { Suspense, useEffect, useRef, useState, useCallback } from 'react'
-import { Search, CornerDownLeft, FolderOpen, X } from 'lucide-react'
+import { PluginMarket } from './components/PluginMarket'
+import { Launcher } from './components/Launcher'
+import { jsonListing, type Listing } from './plugins/catalog'
+import type { Installed, PluginAction, Plugins } from './core/plugins'
 import type { Context } from '@deepseek-ai/cordis'
-import type { Input, Route } from './core/host'
-import { hide, resize, shortcutReady, native } from './core/platform'
+import type { Command, Input, PageProps, Route } from './core/host'
+import { resize, shortcutReady, readClipboard } from './core/platform'
 
-export default function App({ host }: { host: Context }) {
+export default function App({
+  host,
+  plugins,
+  failed,
+}: {
+  host: Context
+  plugins: Plugins
+  failed: string[]
+}) {
+  const [busy, setBusy] = useState(false)
+  const [marketQuery, setMarketQuery] = useState<string | null>(
+    host.commands.items.size ? null : '',
+  )
+  const market = marketQuery !== null
   const [route, setRoute] = useState<Route>()
+  const [removed, setRemoved] = useState<Installed & { page?: React.ComponentType<PageProps> }>()
   const [active, setActive] = useState(false)
+  const [hasDraft, setHasDraft] = useState(false)
   const [drag, setDrag] = useState(false)
-  const [query, setQuery] = useState('')
   const [ready, setReady] = useState<boolean>()
-  const [toast, setToast] = useState('')
+  const [toast, setToast] = useState(
+    failed.length ? failed.join('、') + '未能恢复，请重新安装' : '',
+  )
   const timer = useRef<number>(0)
-  const input = useRef<HTMLInputElement>(null)
+  const loadId = useRef(0)
   const file = useRef<HTMLInputElement>(null)
   const notify = useCallback((text: string) => {
     clearTimeout(timer.current)
     setToast(text)
     timer.current = window.setTimeout(() => setToast(''), 2400)
   }, [])
-  const openFile = useCallback(() => file.current?.click(), [])
-  const back = useCallback(() => {
-    setActive(false)
-    setQuery('')
-    setToast('')
+  const canOpen = host.commands.items.has(jsonListing.command) && !busy
+  const openFile = useCallback(() => {
+    if (busy) return
+    if (canOpen) file.current?.click()
+    else {
+      setMarketQuery('')
+      notify('请先安装 JSON 插件')
+    }
+  }, [canOpen, busy, notify])
+  const cancelLoad = useCallback(() => {
+    loadId.current++
   }, [])
+  const back = useCallback(
+    (hasContent: boolean) => {
+      setHasDraft(hasContent)
+      cancelLoad()
+      setActive(false)
+      setToast('')
+    },
+    [cancelLoad],
+  )
   const commands = [...host.commands.items.values()]
-  const q = query.trim().toLowerCase()
-  const match = commands.find((c) => c.keywords.some((k) => k.includes(q)))
-  const Page = route && host.views.pages.get(route.id)
-  const hasRoute = !!route
+  const Page = route && (host.views.pages.get(route.id) ?? removed?.page)
+  const finishRemoval = useCallback(() => {
+    setRemoved(undefined)
+    if (route && !host.views.pages.has(route.id)) {
+      setRoute(undefined)
+      setHasDraft(false)
+    }
+  }, [host, route])
+
+  async function changePlugin(item: Listing, action: PluginAction) {
+    if (busy) return false
+    cancelLoad()
+    setToast('')
+    setBusy(true)
+    try {
+      if (action === 'install') {
+        await plugins.install(item)
+        setMarketQuery(null)
+      } else if (action === 'uninstall' || action === 'removeWithUndo') {
+        const release = plugins.release(item)
+        if (!release) return false
+        if (removed) finishRemoval()
+        const page = route && host.views.pages.get(route.id)
+        await plugins.uninstall(item)
+        // Revoke commands and persistent installation immediately. Keep only the
+        // hidden editor alive until undo expires, without serializing the draft.
+        if (action === 'removeWithUndo') {
+          setRemoved({
+            item,
+            release,
+            page: route && !host.views.pages.has(route.id) ? page : undefined,
+          })
+        } else finishRemoval()
+      } else if (action === 'update') {
+        await plugins.update(item)
+      } else {
+        if (removed?.item !== item) return false
+        await plugins.install(item, removed.release)
+        setRemoved(undefined)
+      }
+      return true
+    } catch {
+      const operation =
+        action === 'uninstall' || action === 'removeWithUndo'
+          ? '卸载'
+          : action === 'update'
+            ? '更新'
+            : '安装'
+      notify(item.title + operation + '失败，请重试')
+      return false
+    } finally {
+      setBusy(false)
+    }
+  }
   function send(data: Input) {
+    if (busy) return false
     const target = commands.find((c) => c.accepts(data))
     if (!target) return false
     target.execute(data)
     return true
   }
+  async function paste(command: Command, action: string) {
+    const id = ++loadId.current
+    try {
+      const text = await readClipboard()
+      if (id !== loadId.current) return
+      if (!text) notify('剪贴板没有文本')
+      else command.execute({ text }, action)
+    } catch {
+      if (id === loadId.current) notify('请在搜索栏按 ⌘ V 粘贴')
+    }
+  }
   async function load(f?: File) {
-    if (!f) return
+    if (!f || busy) return
+    if (!canOpen) return openFile()
+    const id = ++loadId.current
     if (!/\.json$/i.test(f.name)) return notify('请选择 .json 文件')
     try {
-      send({ text: await f.text(), filename: f.name })
+      const text = await f.text()
+      if (id === loadId.current) send({ text, filename: f.name })
     } catch {
-      notify('文件读取失败')
+      if (id === loadId.current) notify('文件读取失败')
     }
   }
   useEffect(() => {
     // oxlint-disable-next-line react/immutability -- 在外部 Cordis 服务上注册页面打开回调。
     host.views.open = (next) => {
-      setRoute((old) => (old?.id === next.id && !next.input ? old : next))
+      cancelLoad()
+      setRoute((old) => (old?.id === next.id && !next.input ? { ...next, input: old.input } : next))
       setActive(true)
       setToast('')
     }
+    if (failed.length) timer.current = window.setTimeout(() => setToast(''), 3200)
     shortcutReady().then(setReady)
     const startup = import.meta.env.VITE_START_COMMAND
     if (startup) host.commands.items.get(startup)?.execute()
     return () => {
+      cancelLoad()
       clearTimeout(timer.current)
     }
-  }, [host])
+  }, [host, cancelLoad, failed])
   useEffect(() => {
-    if (active || hasRoute) void resize(active)
-  }, [active, hasRoute])
+    if (active) void resize('editor')
+    else if (market) void resize('market')
+  }, [active, market])
   useEffect(() => {
-    const focus = () => {
-      if (!active) input.current?.focus()
-    }
-    focus()
     const key = (e: KeyboardEvent) => {
-      if (e.isComposing) return
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'o') {
+      if (!e.isComposing && (e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'o') {
         e.preventDefault()
         openFile()
-      } else if (!active && e.key === 'Escape') {
-        if (input.current?.value) setQuery('')
-        else hide()
       }
     }
-    window.addEventListener('focus', focus)
     window.addEventListener('keydown', key)
-    return () => {
-      window.removeEventListener('focus', focus)
-      window.removeEventListener('keydown', key)
-    }
-  }, [active, openFile])
+    return () => window.removeEventListener('keydown', key)
+  }, [openFile])
   return (
     <main
+      className={active ? 'editing' : market ? 'browsing' : 'searching'}
       onDragOver={(e) => {
         if (e.dataTransfer.types.includes('Files')) {
           e.preventDefault()
@@ -104,78 +196,41 @@ export default function App({ host }: { host: Context }) {
         }
       }}
     >
-      <input
-        hidden
-        ref={file}
-        type="file"
-        accept=".json,application/json"
-        onChange={(e) => {
-          void load(e.target.files?.[0])
-          e.target.value = ''
-        }}
-      />
-      {!active && (
-        <section className="launcher">
-          <div className="query">
-            <Search size={25} strokeWidth={1.8} />
-            <input
-              ref={input}
-              autoFocus
-              spellCheck={false}
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="搜索工具或粘贴 JSON"
-              onPaste={(e) => {
-                const text = e.clipboardData.getData('text')
-                if (send({ text })) e.preventDefault()
-              }}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' && !e.nativeEvent.isComposing) {
-                  if (match) match.execute()
-                  else send({ text: query })
-                }
-              }}
-            />
-            {query && (
-              <button
-                aria-label="清除搜索"
-                onClick={() => {
-                  setQuery('')
-                  input.current?.focus()
-                }}
-              >
-                <X />
-              </button>
-            )}
-            <span className="wordmark">iTools</span>
-          </div>
-          <div className="items">
-            <h2>{query ? '搜索结果' : '常用工具'}</h2>
-            {match ? (
-              <button className="entry" onClick={() => match.execute()}>
-                <span className="badge">{match.icon}</span>
-                <span>
-                  <strong>{match.title}</strong>
-                  <small>{match.detail}</small>
-                </span>
-                <span className="spacer" />
-                <kbd>
-                  打开 <CornerDownLeft size={14} />
-                </kbd>
-              </button>
-            ) : (
-              <div className="no-match">没有匹配的工具</div>
-            )}
-          </div>
-          <footer>
-            <button onClick={openFile}>
-              <FolderOpen />
-              打开文件 <kbd>⌘ O</kbd>
-            </button>
-            <span className="spacer" />
-            {native && ready !== undefined && (ready ? '⌥ Space 唤醒' : '⌥ Space 已被占用')}
-          </footer>
-        </section>
+      {canOpen && (
+        <input
+          hidden
+          ref={file}
+          type="file"
+          accept=".json,application/json"
+          onChange={(e) => {
+            void load(e.target.files?.[0])
+            e.target.value = ''
+          }}
+        />
+      )}
+      {!active && market && (
+        <PluginMarket
+          initialQuery={marketQuery}
+          commands={commands}
+          installedPlugins={plugins.list()}
+          busy={busy}
+          removed={removed}
+          finishRemoval={finishRemoval}
+          hasDraft={hasDraft}
+          onChange={changePlugin}
+          onBack={() => setMarketQuery(null)}
+        />
+      )}
+      {!active && !market && (
+        <Launcher
+          openMarket={setMarketQuery}
+          commands={commands}
+          ready={ready}
+          hasDraft={hasDraft}
+          cancelLoad={cancelLoad}
+          paste={paste}
+          send={send}
+        />
       )}
       {Page && (
         <div hidden={!active} className="page">
@@ -183,6 +238,7 @@ export default function App({ host }: { host: Context }) {
             {/* oxlint-disable-next-line react/static-components -- Page 来自插件注册表，组件在注册时创建。 */}
             <Page
               input={route?.input}
+              action={route?.action}
               active={active}
               openFile={openFile}
               back={back}
@@ -191,7 +247,9 @@ export default function App({ host }: { host: Context }) {
           </Suspense>
         </div>
       )}
-      {drag && <div className="drop">松开以打开 JSON 文件</div>}
+      {drag && (
+        <div className="drop">{canOpen ? '松开以打开 JSON 文件' : '请先安装 JSON 插件'}</div>
+      )}
       {toast && (
         <div role="status" className="toast">
           {toast}

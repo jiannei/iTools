@@ -1,0 +1,19 @@
+{
+  "app": {
+    "windows": [
+      {
+        "title": "iTools",
+        "width": 640,
+        "height": 58,
+        "minWidth": 640,
+        "minHeight": 58,
+        "center": true,
+        "decorations": false,
+        "transparent": true,
+        "resizable": false,
+        "shadow": true,
+        "dragDropEnabled": false
+      }
+    ]
+  }
+}

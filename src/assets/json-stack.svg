@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 220" fill="none">
+  <defs>
+    <linearGradient id="face" x1="0.12" y1="0" x2=".84" y2=".93">
+      <stop stop-color="#c4b9ff"/><stop offset=".32" stop-color="#9681ff"/><stop offset=".78" stop-color="#7052f8"/><stop offset="1" stop-color="#5a42ed"/>
+    </linearGradient>
+    <linearGradient id="side">
+      <stop stop-color="#745af4"/><stop offset=".12" stop-color="#9986ff"/><stop offset=".44" stop-color="#6045eb"/><stop offset=".6" stop-color="#4b32d7"/><stop offset=".96" stop-color="#826dff"/><stop offset="1" stop-color="#6850ee"/>
+    </linearGradient>
+    <linearGradient id="glass" x2=".35" y2="1">
+      <stop stop-color="#fff" stop-opacity=".96"/><stop offset=".55" stop-color="#e9e5ff" stop-opacity=".67"/><stop offset="1" stop-color="#c6bbff" stop-opacity=".87"/>
+    </linearGradient>
+    <linearGradient id="rim">
+      <stop stop-color="#ad9dff"/><stop offset=".17" stop-color="#fcfbff"/><stop offset=".42" stop-color="#c6bcff"/><stop offset=".6" stop-color="#b0a0ff"/><stop offset=".84" stop-color="#eeeaff"/><stop offset="1" stop-color="#b7aaff"/>
+    </linearGradient>
+    <linearGradient id="edge" x2=".3" y2="1">
+      <stop stop-color="white"/><stop offset="1" stop-color="#fff" stop-opacity=".25"/>
+    </linearGradient>
+    <filter id="blur" x="-50%" y="-100%" width="200%" height="300%"><feGaussianBlur stdDeviation="10"/></filter>
+    <filter id="shadow" x="-50%" y="-50%" width="200%" height="250%">
+      <feDropShadow dx="1" dy="8" stdDeviation="6" flood-color="#5033cc" flood-opacity=".24"/>
+    </filter>
+    <path id="plane" d="M125 82 Q114 74 129 66 L212 23 Q227 15 242 24 L310 65 Q325 74 310 83 L230 128 Q214 137 198 128Z"/>
+    <path id="wall" d="M120 74 Q120 79 125 82 L198 128 Q214 137 230 128 L310 83 Q318 79 318 74 V85 Q318 90 310 95 L230 140 Q214 149 198 140 L125 94 Q120 91 120 86Z"/>
+    <g id="sheet">
+      <use href="#wall" fill="url(#rim)" stroke="white" stroke-width="1.1"/>
+      <use href="#plane" fill="url(#glass)" stroke="white" stroke-width="2"/>
+    </g>
+    <path id="braces" d="M-13 -33 H-22 Q-33 -33 -33 -22 V-12 Q-33 0 -47 0 Q-33 0 -33 12 V22 Q-33 33 -22 33 H-13 M13 -33 H22 Q33 -33 33 -22 V-12 Q33 0 47 0 Q33 0 33 12 V22 Q33 33 22 33 H13" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/>
+    <g id="star"><path d="M0 -9 Q1 -1 8 0 Q1 1 0 9 Q-1 1 -8 0 Q-1 -1 0 -9" fill="currentColor"/></g>
+  </defs>
+  <g stroke="#9483fd" stroke-width="1.2" stroke-dasharray="4 5" opacity=".68">
+    <path d="M4 165 164 80M260 84 395 12M85 27 357 191M238 156 336 101 409 144"/>
+  </g>
+  <g fill="#9985ff" stroke="#eeeaff" stroke-width="2">
+    <circle cx="38" cy="147" r="4.5"/><circle cx="89" cy="29" r="4.5"/><circle cx="361" cy="30" r="4.5"/><circle cx="370" cy="121" r="4.5"/><circle cx="327" cy="173" r="4.5"/>
+  </g>
+  <ellipse cx="220" cy="162" rx="87" ry="33" fill="#7251f5" filter="url(#blur)" opacity=".3"/>
+  <use href="#sheet" y="53"/>
+  <path d="m144 120 81 -41 70 46 -83 48Z" fill="#7458ed" opacity=".46" filter="url(#blur)"/>
+  <use href="#sheet" y="28"/>
+  <path d="m139 97 86 -45 79 48 -92 50Z" fill="#603cf5" opacity=".64" filter="url(#blur)"/>
+  <use href="#wall" fill="url(#side)" stroke="#6e50f1"/>
+  <use href="#plane" fill="url(#face)" stroke="url(#edge)" stroke-width="2"/>
+  <g transform="matrix(.91 .55 -.91 .49 219 74)">
+    <use href="#braces" x="3" y="3" stroke="#4e2edb" opacity=".45"/>
+    <use href="#braces" x="1.6" y="1.6" stroke="#d8cbff"/>
+    <use href="#braces" stroke="white"/>
+  </g>
+  <g filter="url(#shadow)">
+    <g transform="translate(77 92) rotate(-14) skewX(-9)">
+      <rect x="-22" y="-19" width="45" height="46" rx="12" fill="url(#rim)"/>
+      <rect x="-22" y="-23" width="45" height="45" rx="12" fill="url(#glass)" stroke="white" stroke-width="1.6"/>
+      <path d="M-5 -10h-5v19h5m11 -19h5v19h-5" stroke="#8068f8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <g transform="translate(348 78) rotate(15) skewX(9)">
+      <rect x="-25" y="-21" width="50" height="49" rx="13" fill="url(#rim)"/>
+      <rect x="-25" y="-25" width="50" height="49" rx="13" fill="url(#glass)" stroke="white" stroke-width="1.6"/>
+      <path d="m-9 -7 -8 7 8 7m18 -14 8 7 -8 7M3 -11 -3 11" stroke="#8068f8" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </g>
+  <use href="#star" x="138" y="37" color="#9479ff"/><use href="#star" x="310" y="161" color="#8e73ff"/>
+  <use href="#star" x="100" y="166" color="white"/><use href="#star" x="301" y="34" color="white"/>
+</svg>

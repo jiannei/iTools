@@ -38,3 +38,10 @@ test('Cordis unregisters both contributions and permits reloading', async () => 
   }
   await ctx.fiber.dispose()
 })
+
+test('market examples match the transformations shipped in the JSON plugin', async () => {
+  const { jsonListing } = await import('../src/plugins/catalog')
+  for (const example of jsonListing.previews) {
+    assert.equal(transform(example.before, example.id), example.after)
+  }
+})

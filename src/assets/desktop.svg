@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 560" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1=".15" y1="0" x2=".77" y2="1">
+      <stop stop-color="#10389a"/><stop offset=".28" stop-color="#347aec"/><stop offset=".57" stop-color="#8be1fc"/><stop offset="1" stop-color="#4643c2"/>
+    </linearGradient>
+    <linearGradient id="rib" x1=".03" y1=".58" x2=".95" y2=".14">
+      <stop stop-color="#2239a0"/><stop offset=".31" stop-color="#4976ff"/><stop offset=".6" stop-color="#a2e9ff"/><stop offset="1" stop-color="#3d80fa"/>
+    </linearGradient>
+    <linearGradient id="fold" x1=".2" y1="0" x2=".78" y2="1">
+      <stop stop-color="#ccffff"/><stop offset=".14" stop-color="#72eaff"/><stop offset=".34" stop-color="#189cfe"/><stop offset=".53" stop-color="#1644ce"/><stop offset=".72" stop-color="#101c8f"/><stop offset="1" stop-color="#693be1"/>
+    </linearGradient>
+    <linearGradient id="surf" x1=".4" y1="0" x2=".57" y2="1">
+      <stop stop-color="#071d83"/><stop offset=".27" stop-color="#1045cf"/><stop offset=".66" stop-color="#197aff"/><stop offset=".94" stop-color="#82eefc"/><stop offset="1" stop-color="#c1ffff"/>
+    </linearGradient>
+    <linearGradient id="sea" x1="0" y1=".68" x2="1" y2=".3">
+      <stop stop-color="#0a225e"/><stop offset=".25" stop-color="#244cde"/><stop offset=".55" stop-color="#6c89ff"/><stop offset=".85" stop-color="#cebfff"/><stop offset="1" stop-color="#857fff"/>
+    </linearGradient>
+    <linearGradient id="lip" x1=".18" y1=".1" x2=".83" y2=".86">
+      <stop stop-color="#85caff"/><stop offset=".5" stop-color="#254ae3"/><stop offset="1" stop-color="#1a0f75"/>
+    </linearGradient>
+    <radialGradient id="air"><stop stop-color="#e2fbff" stop-opacity=".86"/><stop offset="1" stop-color="#bdeaff" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="1080" height="560" fill="url(#sky)"/>
+  <ellipse cx="820" cy="60" rx="480" ry="350" fill="url(#air)"/>
+  <path d="M-80 320C218 288 350 152 405 74C481 -34 666 -45 792 -29C623 -11 617 380 1100 126L1100 600H-80Z" fill="url(#rib)"/>
+  <path d="M-40 344C251 320 347 153 427 54C478 -9 532 -7 598 -19C449 32 616 338 1110 85V580H-40Z" fill="url(#surf)"/>
+  <path d="M-10 -12C191 75 165 330 441 371C666 404 805 140 1120 83V587H-10Z" fill="url(#fold)"/>
+  <path d="M-50 245C233 211 266 500 525 379C690 304 885 64 1130 181V590H-50Z" fill="url(#sea)"/>
+  <path d="M-40 185C158 199 268 500 488 402C372 480 328 538 284 590H-40Z" fill="url(#surf)"/>
+  <path d="M250 586C404 400 536 406 730 353C946 294 924 177 1103 150V610Z" fill="url(#lip)"/>
+  <path d="M-20 487C405 740 671 258 951 408C1022 446 1043 497 1120 520V600H-20Z" fill="url(#fold)"/>
+</svg>

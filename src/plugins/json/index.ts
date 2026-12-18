@@ -1,26 +1,30 @@
+import { Braces } from 'lucide-react'
+import { jsonListing } from '../catalog'
+import { operations } from './actions'
+import { sample } from './sample'
 import { lazy } from 'react'
 import type { Context } from '@deepseek-ai/cordis'
 import type {} from '../../core/host'
 
 export const name = 'json'
 export const inject = ['commands', 'views']
+// Undoing a removal re-registers the view without replacing the editor in memory.
+const Editor = lazy(() => import('./Editor'))
 export function apply(ctx: Context) {
-  ctx.effect(() =>
-    ctx.views.register(
-      'json.editor',
-      lazy(() => import('./Editor')),
-    ),
-  )
+  ctx.effect(() => ctx.views.register('json.editor', Editor))
   ctx.effect(() =>
     ctx.commands.register({
-      id: 'json.open',
+      id: jsonListing.command,
       title: 'JSON 工具',
-      icon: 'JSON',
+      icon: Braces,
+      label: 'JSON',
       detail: '格式化、压缩、转义与修复',
-      keywords: ['json', '格式化', '压缩', '转义', '修复', '校验', '解析', '去转义'],
+      sample,
+      actions: operations,
+      keywords: jsonListing.keywords,
       accepts: ({ text, filename }) =>
         !!filename || /^\s*[[{"\d-]|^\s*(true|false|null)\s*$/.test(text),
-      execute: (input) => ctx.views.open({ id: 'json.editor', input }),
+      execute: (input, action) => ctx.views.open({ id: 'json.editor', input, action }),
     }),
   )
 }

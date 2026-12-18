@@ -1,25 +1,30 @@
 import { Context, Service } from '@deepseek-ai/cordis'
 import type { ComponentType } from 'react'
+import type { LucideIcon } from 'lucide-react'
 
 export type Input = { text: string; filename?: string }
 export interface PageProps {
   active: boolean
-  back(): void
+  back(hasContent: boolean): void
+  action?: string
   openFile(): void
   input?: Input
   notify(message: string): void
 }
 type Page = ComponentType<PageProps>
-type Command = {
+export type Command = {
   id: string
   title: string
   keywords: string[]
-  icon: string
+  icon: LucideIcon
+  label: string
   detail: string
+  sample?: string
+  actions?: { id: string; title: string; icon: LucideIcon }[]
   accepts: (input: Input) => boolean
-  execute: (input?: Input) => void
+  execute: (input?: Input, action?: string) => void
 }
-export type Route = { id: string; input?: Input }
+export type Route = { id: string; input?: Input; action?: string }
 declare module '@deepseek-ai/cordis' {
   interface Context {
     commands: Commands
