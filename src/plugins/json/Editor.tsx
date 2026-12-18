@@ -16,7 +16,7 @@ import {
   Undo2,
 } from 'lucide-react'
 import type { PageProps } from '../../core/host'
-import { copy, save, readClipboard } from '../../core/platform'
+import { copy, save, readClipboard, resize } from '../../core/platform'
 import { createDocument, type DocumentInfo } from './document'
 import { transform, type Operation } from './transform'
 import { Button } from '@/components/ui/button'
@@ -59,6 +59,9 @@ export default function Editor({ input, action, active, openFile, back, notify }
   const [indent, setIndent] = useState(2)
   const [name, setName] = useState('')
   const [info, setInfo] = useState<DocumentInfo>()
+  useEffect(() => {
+    if (active) void resize('editor')
+  }, [active])
 
   useEffect(() => {
     const doc = createDocument(container.current!, input?.text ?? '', setInfo, notify)

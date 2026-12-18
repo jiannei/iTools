@@ -1,4 +1,14 @@
-import { Braces, ListIndentIncrease, Minimize2, Quote, WandSparkles } from 'lucide-react'
+import {
+  Braces,
+  Globe,
+  ListIndentIncrease,
+  Minimize2,
+  Quote,
+  Send,
+  SquareTerminal,
+  WandSparkles,
+  type LucideIcon,
+} from 'lucide-react'
 import type { Plugin } from '@deepseek-ai/cordis'
 
 export interface Release {
@@ -67,5 +77,67 @@ export const jsonListing = {
 
 // Only bundled modules can be installed. Retain a previous loader when offering
 // an optional upgrade from that release, otherwise restore the current build.
-export type Listing = Omit<typeof jsonListing, 'load'> & Release & { previous?: Release[] }
-export const catalog: Listing[] = [jsonListing]
+export type Listing = Omit<typeof jsonListing, 'load' | 'previews' | 'artwork'> &
+  Release & {
+    artwork?: string
+    previous?: Release[]
+    previews: readonly {
+      id: string
+      title: string
+      icon: LucideIcon
+      caption: string
+      before: string
+      after: string
+      labels?: [string, string]
+    }[]
+  }
+
+export const httpListing: Listing = {
+  id: 'http',
+  title: 'HTTP 请求',
+  icon: Globe,
+  category: '开发工具',
+  command: 'http.open',
+  description: '调试 HTTP 接口，导入 cURL，收藏和重用请求。仅在点击发送时连接目标服务。',
+  version: '0.1.0',
+  notes: [
+    '从侧栏打开分组收藏和历史请求，收起侧栏可使用快捷浮窗。',
+    '在请求下方查看响应内容、状态码和耗时。',
+  ],
+  keywords: [
+    'http',
+    'https',
+    'api',
+    'postman',
+    'curl',
+    '接口',
+    '请求',
+    '网络',
+    '调试',
+    '收藏',
+    '分组',
+    '历史',
+  ],
+  previews: [
+    {
+      id: 'send',
+      title: '发送请求',
+      icon: Send,
+      caption: '查看状态、耗时和 JSON 响应',
+      labels: ['请求', '响应'],
+      before: 'GET https://api.example.com/v1/users/42',
+      after: '200 OK   128 ms\n\n{\n  "id": 42,\n  "name": "林知夏"\n}',
+    },
+    {
+      id: 'curl',
+      title: '导入 cURL',
+      icon: SquareTerminal,
+      caption: '解析命令，确认参数后再发送',
+      labels: ['cURL', '请求'],
+      before: "curl 'https://api.example.com/v1/users' -H 'Accept: application/json'",
+      after: 'GET https://api.example.com/v1/users\nAccept: application/json',
+    },
+  ],
+  load: () => import('./http'),
+}
+export const catalog: Listing[] = [jsonListing, httpListing]

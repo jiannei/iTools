@@ -38,7 +38,7 @@ export function Launcher({
   })
   const matches = term
     ? installed.filter(({ plugin, command }) =>
-        [plugin.title, command.title, command.label].some((name) =>
+        [plugin.title, command.title, command.label, ...(command.aliases ?? [])].some((name) =>
           name.toLowerCase().includes(term),
         ),
       )

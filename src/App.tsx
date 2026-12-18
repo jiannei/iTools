@@ -21,9 +21,9 @@ export default function App({
     host.commands.items.size ? null : '',
   )
   const market = marketQuery !== null
-  const [route, setRoute] = useState<Route>()
-  const [removed, setRemoved] = useState<Installed & { page?: React.ComponentType<PageProps> }>()
-  const [active, setActive] = useState(false)
+  const [routes, setRoutes] = useState<(Route & { Page: React.ComponentType<PageProps> })[]>([])
+  const [removed, setRemoved] = useState<Installed>()
+  const [active, setActive] = useState<string>()
   const [hasDraft, setHasDraft] = useState(false)
   const [drag, setDrag] = useState(false)
   const [ready, setReady] = useState<boolean>()
@@ -51,23 +51,21 @@ export default function App({
     loadId.current++
   }, [])
   const back = useCallback(
-    (hasContent: boolean) => {
-      setHasDraft(hasContent)
+    (hasContent?: boolean) => {
+      if (hasContent !== undefined) setHasDraft(hasContent)
       cancelLoad()
-      setActive(false)
+      setActive(undefined)
       setToast('')
     },
     [cancelLoad],
   )
   const commands = [...host.commands.items.values()]
-  const Page = route && (host.views.pages.get(route.id) ?? removed?.page)
   const finishRemoval = useCallback(() => {
     setRemoved(undefined)
-    if (route && !host.views.pages.has(route.id)) {
-      setRoute(undefined)
-      setHasDraft(false)
-    }
-  }, [host, route])
+    const registered = new Set(host.views.pages.keys())
+    setRoutes((prev) => prev.filter((r) => registered.has(r.id)))
+    if (!host.commands.items.has(jsonListing.command)) setHasDraft(false)
+  }, [host])
 
   async function changePlugin(item: Listing, action: PluginAction) {
     if (busy) return false
@@ -82,16 +80,11 @@ export default function App({
         const release = plugins.release(item)
         if (!release) return false
         if (removed) finishRemoval()
-        const page = route && host.views.pages.get(route.id)
         await plugins.uninstall(item)
         // Revoke commands and persistent installation immediately. Keep only the
         // hidden editor alive until undo expires, without serializing the draft.
         if (action === 'removeWithUndo') {
-          setRemoved({
-            item,
-            release,
-            page: route && !host.views.pages.has(route.id) ? page : undefined,
-          })
+          setRemoved({ item, release })
         } else finishRemoval()
       } else if (action === 'update') {
         await plugins.update(item)
@@ -148,8 +141,15 @@ export default function App({
     // oxlint-disable-next-line react/immutability -- 在外部 Cordis 服务上注册页面打开回调。
     host.views.open = (next) => {
       cancelLoad()
-      setRoute((old) => (old?.id === next.id && !next.input ? { ...next, input: old.input } : next))
-      setActive(true)
+      const Page = host.views.pages.get(next.id)
+      if (!Page) return
+      // Keep one mounted view per opened tool, including its unsaved draft and undo stack.
+      setRoutes((prev) => {
+        const old = prev.find((r) => r.id === next.id)
+        const updated = { ...next, Page, input: next.input ?? old?.input }
+        return old ? prev.map((r) => (r === old ? updated : r)) : [...prev, updated]
+      })
+      setActive(next.id)
       setToast('')
     }
     if (failed.length) timer.current = window.setTimeout(() => setToast(''), 3200)
@@ -162,8 +162,7 @@ export default function App({
     }
   }, [host, cancelLoad, failed])
   useEffect(() => {
-    if (active) void resize('editor')
-    else if (market) void resize('market')
+    if (!active && market) void resize('market')
   }, [active, market])
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
@@ -232,21 +231,21 @@ export default function App({
           send={send}
         />
       )}
-      {Page && (
-        <div hidden={!active} className="page">
+      {routes.map(({ Page, id, input, action }) => (
+        <div key={id} hidden={active !== id} className="page">
           <Suspense fallback={<p>正在加载…</p>}>
             {/* oxlint-disable-next-line react/static-components -- Page 来自插件注册表，组件在注册时创建。 */}
             <Page
-              input={route?.input}
-              action={route?.action}
-              active={active}
+              input={input}
+              action={action}
+              active={active === id}
               openFile={openFile}
               back={back}
               notify={notify}
             />
           </Suspense>
         </div>
-      )}
+      ))}
       {drag && (
         <div className="drop">{canOpen ? '松开以打开 JSON 文件' : '请先安装 JSON 插件'}</div>
       )}

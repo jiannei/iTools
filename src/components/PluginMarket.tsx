@@ -19,7 +19,7 @@ import {
 import { getCurrentWindow } from '@tauri-apps/api/window'
 import type { Command } from '../core/host'
 import { hide, mac } from '../core/platform'
-import { catalog, type Listing } from '../plugins/catalog'
+import { catalog, jsonListing, type Listing } from '../plugins/catalog'
 import logo from '../../src-tauri/icons/source.svg'
 import { Button } from './ui/button'
 import { InstalledPlugins, type ManagementProps } from './InstalledPlugins'
@@ -55,10 +55,10 @@ function Preview({ example }: { example: Example }) {
       <div className="sample-window">
         <div role="group" aria-label="对比样例">
           <Button variant="ghost" aria-pressed={!after} onClick={() => setAfter(false)}>
-            原始文本
+            {example.labels?.[0] ?? '原始文本'}
           </Button>
           <Button variant="ghost" aria-pressed={after} onClick={() => setAfter(true)}>
-            {example.title}后
+            {example.labels?.[1] ?? example.title + '后'}
           </Button>
         </div>
         <pre aria-live="polite">
@@ -196,7 +196,9 @@ export function PluginMarket({
   )
   const warning = removing && (
     <p role="alert">
-      {hasDraft ? '卸载将丢弃当前草稿和撤销记录，确定卸载？' : '确定从「我的工具」中移除这个插件？'}
+      {hasDraft && item === jsonListing
+        ? '卸载将丢弃当前草稿和撤销记录，确定卸载？'
+        : '确定从「我的工具」中移除这个插件？'}
     </p>
   )
   const examples = item && (
@@ -306,11 +308,24 @@ export function PluginMarket({
                   </Button>
                 ))}
               </nav>
+              {matches.length > 1 && (
+                <>
+                  <h3>更多插件</h3>
+                  <nav aria-label="更多插件">
+                    {matches.slice(1).map((plugin) => (
+                      <Button variant="ghost" key={plugin.id} onClick={() => select(plugin)}>
+                        <plugin.icon />
+                        {plugin.title}
+                      </Button>
+                    ))}
+                  </nav>
+                </>
+              )}
             </>
           ))}
         <div className="market-local">
           <ShieldCheck size={15} />
-          本地处理
+          本地安装
         </div>
       </aside>
       {managing ? (
@@ -393,7 +408,7 @@ export function PluginMarket({
                 ) : (
                   <>
                     <div className="market-hero">
-                      <img src={item.artwork} draggable={false} alt="" />
+                      {item.artwork && <img src={item.artwork} draggable={false} alt="" />}
                       <h3>
                         <Sparkles size={16} />
                         精选插件
@@ -404,17 +419,6 @@ export function PluginMarket({
                     </div>
                     <h3 className="market-section">功能预览</h3>
                     {examples}
-                    {matches.length > 1 && (
-                      <>
-                        <h3 className="market-section">更多插件</h3>
-                        {matches.slice(1).map((plugin) => (
-                          <Button variant="ghost" key={plugin.id} onClick={() => select(plugin)}>
-                            <plugin.icon />
-                            {plugin.title}
-                          </Button>
-                        ))}
-                      </>
-                    )}
                   </>
                 )}
               </article>

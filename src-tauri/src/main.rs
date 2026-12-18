@@ -1,5 +1,6 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod http;
 #[cfg(target_os = "macos")]
 mod macos;
 
@@ -25,6 +26,8 @@ enum Layout {
     Launcher,
     Market,
     Editor,
+    Http,
+    Library,
 }
 
 #[tauri::command]
@@ -41,6 +44,8 @@ fn set_layout(window: WebviewWindow, layout: Layout, panel_height: u32) -> tauri
         let (width, height) = match layout {
             Layout::Market => (900., 560.),
             Layout::Editor => (920., 610.),
+            Layout::Http => (760., 530.),
+            Layout::Library => (960., 640.),
             Layout::Launcher => (720., 28. + panel_height.min(548) as f64),
         };
         window.set_min_size(Some(LogicalSize::new(
@@ -83,6 +88,7 @@ fn show(app: &tauri::AppHandle) {
 
 fn main() {
     tauri::Builder::default()
+        .manage(http::Pending::default())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_clipboard_manager::init())
         .plugin(
@@ -117,6 +123,8 @@ fn main() {
             }
         })
         .invoke_handler(tauri::generate_handler![
+            http::send_http,
+            http::cancel_http,
             save_json,
             hide_window,
             set_layout,

@@ -78,6 +78,8 @@ fn frame(screen: NSRect, launcher: Option<NSRect>, layout: Layout, panel: f64) -
     let (width, height) = match layout {
         Layout::Market => (900., 560.),
         Layout::Editor => (920., 610.),
+        Layout::Http => (760., 530.),
+        Layout::Library => (960., 640.),
         Layout::Launcher => (WIDTH, panel.clamp(MIN_HEIGHT, MAX_HEIGHT)),
     };
     let width = width.min(screen.size.width);
@@ -130,13 +132,42 @@ pub fn layout(window: &WebviewWindow, layout: Layout, panel_height: u32) -> taur
         win.setFrame_display(rect, false);
         SURFACES.with(|cell| {
             let views = cell.get_or_init(|| Surfaces::install(&parent, mtm));
-            views.editor.setHidden(layout != Layout::Editor);
-            views.market.setHidden(layout != Layout::Market);
+            views
+                .editor
+                .setHidden(!matches!(layout, Layout::Editor | Layout::Http));
+            views.market.setHidden(!matches!(
+                layout,
+                Layout::Market | Layout::Http | Layout::Library
+            ));
             views.launcher.setHidden(expanded);
+            // Keep the compact title bar pinned to the top on manual resize.
+            let vertical = match layout {
+                Layout::Http if parent.isFlipped() => NSAutoresizingMaskOptions::ViewMaxYMargin,
+                Layout::Http => NSAutoresizingMaskOptions::ViewMinYMargin,
+                _ => NSAutoresizingMaskOptions::ViewHeightSizable,
+            };
+            views
+                .market
+                .setAutoresizingMask(NSAutoresizingMaskOptions::ViewWidthSizable | vertical);
             let active = match layout {
                 Layout::Launcher => &views.launcher,
-                Layout::Market => &views.market,
+                Layout::Market | Layout::Library => &views.market,
                 Layout::Editor => &views.editor,
+                Layout::Http => {
+                    // Match the 56 pt title bar and 10 pt gap in the compact HTTP view.
+                    let mut work = parent.bounds();
+                    work.size.height -= 66.;
+                    let mut bar = parent.bounds();
+                    bar.size.height = 56.;
+                    if parent.isFlipped() {
+                        work.origin.y += 66.;
+                    } else {
+                        bar.origin.y += work.size.height + 10.;
+                    }
+                    views.market.setFrame(bar);
+                    views.editor.setFrame(work);
+                    return;
+                }
             };
             active.setFrame(parent.bounds());
         });

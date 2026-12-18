@@ -6,7 +6,10 @@ export const readClipboard = () => (native ? readText() : navigator.clipboard.re
 export const copy = (text: string) =>
   native ? writeText(text) : navigator.clipboard.writeText(text)
 export const mac = native && navigator.userAgent.includes('Macintosh')
-export function resize(layout: 'launcher' | 'market' | 'editor', panelHeight = 0) {
+export function resize(
+  layout: 'launcher' | 'market' | 'editor' | 'http' | 'library',
+  panelHeight = 0,
+) {
   if (native) return invoke<void>('set_layout', { layout, panelHeight })
 }
 export const hide = () => native && invoke('hide_window')

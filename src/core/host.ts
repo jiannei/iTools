@@ -5,7 +5,7 @@ import type { LucideIcon } from 'lucide-react'
 export type Input = { text: string; filename?: string }
 export interface PageProps {
   active: boolean
-  back(hasContent: boolean): void
+  back(hasContent?: boolean): void
   action?: string
   openFile(): void
   input?: Input
@@ -18,6 +18,7 @@ export type Command = {
   keywords: string[]
   icon: LucideIcon
   label: string
+  aliases?: string[]
   detail: string
   sample?: string
   actions?: { id: string; title: string; icon: LucideIcon }[]

@@ -43,7 +43,7 @@ const compact = ViewPlugin.define(
   { decorations: (plugin) => plugin.decorations },
 )
 
-export const extensions = (doc: Text) => [
+export const extensions = (doc: Text, label = 'JSON 编辑器') => [
   basicSetup,
   language.of(mode(doc)),
   EditorState.transactionExtender.of((tr) => {
@@ -51,7 +51,7 @@ export const extensions = (doc: Text) => [
     return { effects: language.reconfigure(mode(tr.newDoc)) }
   }),
   EditorView.lineWrapping,
-  EditorView.contentAttributes.of({ 'aria-label': 'JSON 编辑器', spellcheck: 'false' }),
+  EditorView.contentAttributes.of({ 'aria-label': label, spellcheck: 'false' }),
   EditorState.phrases.of({
     Find: '查找',
     Replace: '替换',
